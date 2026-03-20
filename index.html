@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Farewell Invite</title>
+
+<style>
+body {
+    margin: 0;
+    background: #020617;
+    color: #00ffcc;
+    font-family: 'Courier New', monospace;
+}
+
+/* Center screen */
+.center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Hidden initially */
+#mainContent,
+#rsvpPage {
+    display: none;
+    text-align: center;
+    margin-top: 80px;
+}
+
+/* Card */
+.card {
+    border: 2px solid #00ffcc;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 25px #00ffcc;
+    display: inline-block;
+}
+
+/* Input */
+input,
+select {
+    padding: 12px;
+    border-radius: 5px;
+    border: none;
+    outline: none;
+    width: 250px;
+    margin-bottom: 10px;
+}
+
+/* Button */
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border: none;
+    background: #00ffcc;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 5px;
+}
+button:hover {
+    background: #38bdf8;
+}
+
+/* Code box */
+.code {
+    text-align: left;
+    background: #000;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ENTRY SCREEN -->
+<div id="entryScreen" class="center">
+    <div>
+        <h1>🔐 Access Farewell System</h1>
+        <input type="text" id="nameInput" placeholder="Enter your name">
+        <br>
+        <button onclick="enterSite()">Enter</button>
+        <p id="error" style="color:red;"></p>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="mainContent">
+    <div class="card">
+
+        <h1>🚀 Model Deployment Successful</h1>
+        <h2 id="welcomeText"></h2>
+
+        <div class="code" id="typing"></div>
+
+        <p>📍 Venue: College Auditorium</p>
+        <p>🕒 Time: 7:00 PM</p>
+        <p>📅 Date: 25 March 2026</p>
+
+        <div id="countdown"></div>
+
+        <button onclick="navigateToRsvpPage()">RSVP Now</button>
+
+        <p>⚡ Error 404: Seniors Not Found Soon</p>
+
+    </div>
+</div>
+
+<!-- RSVP PAGE -->
+<div id="rsvpPage" class="center" style="display: none;">
+    <div class="card">
+        <h2>RSVP for the Farewell Party</h2>
+        <form id="rsvpForm">
+            <select id="rsvpAttendance" required>
+                <option value="">Will you attend?</option>
+                <option value="yes">Yes, I will be there!</option>
+                <option value="no">No, I can't make it.</option>
+            </select><br>
+            <button type="submit">Submit RSVP</button>
+        </form>
+        <p id="rsvpConfirmation" style="color:#00ffcc; margin-top: 15px; display: none;"></p>
+        <button onclick="navigateToMainPage()" style="margin-top: 20px;">Back to Invite</button>
+    </div>
+</div>
+
+<script>
+
+let userName = ""; // Global variable to store the user's name
+
+/* ENTER SITE */
+function enterSite() {
+    let name = document.getElementById("nameInput").value;
+
+    if (name.trim() === "") {
+        document.getElementById("error").innerText = "Please enter your name";
+        return;
+    }
+
+    userName = name; // Store the name globally
+
+    // Hide entry screen
+    document.getElementById("entryScreen").style.display = "none";
+
+    // Show main content
+    document.getElementById("mainContent").style.display = "block";
+
+    // Personalized welcome
+    document.getElementById("welcomeText").innerHTML =
+        `Welcome, <b>${userName}</b> 👋`;
+
+    startTyping(userName);
+}
+
+/* Typing animation */
+function startTyping(name) {
+    let text = `class Farewell:
+    def __init__(self):
+        self.guest = "${name}"
+
+    def message(self):
+        return "Goodbye ${name}, but not forever 💙"
+
+print(Farewell().message())`;
+
+    let i = 0;
+    let speed = 25;
+
+    function type() {
+        if (i < text.length) {
+            document.getElementById("typing").innerHTML += text.charAt(i);
+            i++;
+            setTimeout(type, speed);
+        }
+    }
+    type();
+}
+
+/* Countdown */
+const eventDate = new Date("March 25, 2026 19:00:00").getTime();
+
+setInterval(() => {
+    let now = new Date().getTime();
+    let gap = eventDate - now;
+
+    let d = Math.floor(gap / (1000 * 60 * 60 * 24));
+    let h = Math.floor((gap % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    let m = Math.floor((gap % (1000 * 60 * 60)) / (1000 * 60));
+    let s = Math.floor((gap % (1000 * 60)) / 1000);
+
+    document.getElementById("countdown").innerHTML =
+        `⏳ ${d}d ${h}h ${m}m ${s}s remaining`;
+}, 1000);
+
+/* RSVP Page Navigation Functions */
+function navigateToRsvpPage() {
+    document.getElementById('mainContent').style.display = 'none';
+    document.getElementById('rsvpPage').style.display = 'flex'; // Use flex because of .center class
+    document.getElementById('rsvpForm').reset(); // Clear form on entry
+    document.getElementById('rsvpConfirmation').style.display = 'none'; // Hide confirmation
+}
+
+function navigateToMainPage() {
+    document.getElementById('rsvpPage').style.display = 'none';
+    document.getElementById('mainContent').style.display = 'block';
+}
+
+document.getElementById('rsvpForm').addEventListener('submit', function(e) {
+    e.preventDefault(); // Prevent actual form submission
+    let name = userName; // Use the globally stored name
+    let attendance = document.getElementById('rsvpAttendance').value;
+    let confirmationMessage = document.getElementById('rsvpConfirmation');
+
+    if (attendance.trim() === '') {
+        confirmationMessage.innerText = 'Please select your attendance.';
+        confirmationMessage.style.color = 'red';
+    } else {
+        // Simulate storing in a database by logging to console and displaying in confirmation
+        console.log(`RSVP Submitted: Name: ${name}, Attending: ${attendance}`);
+
+        // Call the Python function to save RSVP response
+        if (typeof google !== 'undefined' && google.colab && google.colab.kernel) {
+            google.colab.kernel.invokeFunction('save_rsvp_to_file', [name, attendance], {}).then(function(response) {
+                console.log('Python response:', response.data);
+                confirmationMessage.innerText = `Thanks for your RSVP, ${name}! We've noted that you will ${attendance === 'yes' ? 'attend' : 'not attend'}. ${response.data}`;
+                confirmationMessage.style.color = '#00ffcc';
+            }).catch(function(error) {
+                console.error('Error calling Python function:', error);
+                confirmationMessage.innerText = `Error saving RSVP for ${name}. Please try again.`;
+                confirmationMessage.style.color = 'red';
+            });
+        } else {
+            confirmationMessage.innerText = `Thanks for your RSVP, ${name}! We've noted that you will ${attendance === 'yes' ? 'attend' : 'not attend'}. (Not saved to file in this environment.)`;
+            confirmationMessage.style.color = '#00ffcc';
+            console.warn('google.colab.kernel not available. RSVP data not saved to file.');
+        }
+    }
+    confirmationMessage.style.display = 'block';
+});
+
+/* Enter key support */
+document.getElementById("nameInput")
+.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        enterSite();
+    }
+});
+
+</script>
+
+</body>
+</html>
+"""
+
+HTML(html_content)
